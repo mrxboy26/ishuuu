@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISHUUU ♡ Doraemon World</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#00A0E9;--pink:#FF6B9D;--lpink:#FFE0EF;--yellow:#FFD700;
+  --dark:#003F7A;--dpink:#C2185B;--bg:#FFF5FB;--white:#fff;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:#2a1a2e;overflow-x:hidden}
+
+/* ====== ANYWHERE DOOR INTRO OVERLAY ====== */
+#door-overlay{
+  position:fixed;inset:0;z-index:99999;
+  background:linear-gradient(135deg,#0d0530 0%,#1a0550 40%,#0a1a5c 100%);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;overflow:hidden;
+}
+.stars-bg{position:absolute;inset:0;pointer-events:none}
+.star{
+  position:absolute;background:white;border-radius:50%;
+  animation:twinkle var(--d,2s) ease-in-out infinite;
+  opacity:var(--o,.7);
+}
+@keyframes twinkle{0%,100%{opacity:.1;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+.door-wrapper{
+  position:relative;width:200px;height:320px;
+  filter:drop-shadow(0 0 40px rgba(255,107,157,.6));
+  margin-bottom:2rem;cursor:pointer;
+}
+.door-frame{
+  position:absolute;inset:0;
+  border:8px solid #FF6B9D;border-radius:100px 100px 8px 8px;
+  background:transparent;z-index:2;pointer-events:none;
+}
+.door-frame::before{
+  content:'';position:absolute;inset:6px;
+  border:3px solid rgba(255,107,157,.4);border-radius:90px 90px 2px 2px;
+}
+.door-left,.door-right{
+  position:absolute;top:0;bottom:0;width:50%;
+  background:linear-gradient(135deg,#FF88BB,#FF6B9D 50%,#E91E8C);
+  transition:transform 1s cubic-bezier(.4,0,.2,1);will-change:transform;
+}
+.door-left{
+  left:0;border-radius:100px 0 0 8px;
+  transform-origin:left center;
+  border-right:3px solid rgba(255,255,255,.3);
+}
+.door-right{
+  right:0;border-radius:0 100px 8px 0;
+  transform-origin:right center;
+  border-left:3px solid rgba(255,255,255,.3);
+}
+.door-left::after,.door-right::after{
+  content:'';position:absolute;top:50%;
+  width:70%;height:40%;border:3px solid rgba(255,255,255,.3);
+  border-radius:40px 40px 8px 8px;transform:translateY(-60%);
+}
+.door-left::after{right:10%}.door-right::after{left:10%}
+.door-handle{
+  position:absolute;top:50%;right:-6px;transform:translateY(-50%);
+  width:18px;height:18px;border-radius:50%;
+  background:var(--yellow);z-index:10;
+  box-shadow:0 0 10px var(--yellow);
+  animation:pulse-handle 1.5s ease-in-out infinite;
+}
+@keyframes pulse-handle{0%,100%{box-shadow:0 0 10px var(--yellow)}50%{box-shadow:0 0 25px var(--yellow),0 0 40px rgba(255,215,0,.5)}}
+
+.door-shimmer{
+  position:absolute;inset:8px;
+  background:rgba(255,255,255,.05);border-radius:90px 90px 4px 4px;
+  background:linear-gradient(135deg,rgba(255,255,255,.15) 0%,transparent 50%,rgba(255,255,255,.08) 100%);
+  pointer-events:none;z-index:3;
+}
+.door-glow-inside{
+  position:absolute;inset:8px;border-radius:90px 90px 4px 4px;
+  background:radial-gradient(circle at center,rgba(255,215,0,.8),rgba(255,107,157,.4),transparent 70%);
+  opacity:0;transition:opacity .6s;z-index:1;
+}
+
+.door-top-text{
+  font-family:'Fredoka One',cursive;color:white;font-size:1rem;
+  text-align:center;margin-bottom:1.5rem;letter-spacing:2px;opacity:.8;
+}
+.ishu-intro-name{
+  font-family:'Fredoka One',cursive;font-size:3.5rem;
+  background:linear-gradient(135deg,#FF88BB,#FFD700,#FF6B9D);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-align:center;letter-spacing:8px;margin-bottom:.3rem;
+  filter:drop-shadow(0 0 20px rgba(255,107,157,.5));
+}
+.ishu-subtitle{
+  font-family:'Fredoka One',cursive;color:rgba(255,255,255,.7);
+  font-size:.95rem;text-align:center;letter-spacing:3px;margin-bottom:2rem;
+}
+.open-hint{
+  font-family:'Nunito',sans-serif;color:rgba(255,255,255,.9);
+  font-size:1rem;font-weight:800;text-align:center;
+  animation:bounce-hint 1s ease-in-out infinite;letter-spacing:1px;margin-top:.5rem;
+}
+@keyframes bounce-hint{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.sparkles-burst{
+  position:absolute;inset:0;pointer-events:none;
+  opacity:0;transition:opacity .3s;
+}
+.sp{
+  position:absolute;font-size:1.5rem;
+  animation:sparkle-out 1s ease-out forwards;opacity:0;
+}
+@keyframes sparkle-out{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0) rotate(180deg)}
+}
+
+/* door opening state */
+#door-overlay.opening .door-left{transform:rotateY(-120deg)}
+#door-overlay.opening .door-right{transform:rotateY(120deg)}
+#door-overlay.opening .door-glow-inside{opacity:1}
+#door-overlay.opening .door-wrapper{filter:drop-shadow(0 0 80px rgba(255,215,0,.9))}
+#door-overlay.fade-out{
+  animation:fade-overlay 0.8s ease-in forwards;
+  animation-delay:.8s;pointer-events:none;
+}
+@keyframes fade-overlay{0%{opacity:1}100%{opacity:0;visibility:hidden;display:none}}
+
+/* ====== NAV ====== */
+nav{
+  background:linear-gradient(90deg,var(--pink),var(--blue));
+  padding:0 2rem;display:flex;align-items:center;justify-content:space-between;
+  height:62px;position:sticky;top:0;z-index:900;
+  border-bottom:4px solid var(--dpink);
+  box-shadow:0 4px 20px rgba(255,107,157,.3);
+}
+.logo{
+  font-family:'Fredoka One',cursive;font-size:1.7rem;color:white;
+  letter-spacing:4px;display:flex;align-items:center;gap:.4rem;
+}
+.logo .heart{color:var(--yellow);animation:heartbeat 1.2s ease-in-out infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.logo small{font-size:.7rem;letter-spacing:2px;opacity:.85;font-family:'Nunito',sans-serif;font-weight:800}
+nav ul{display:flex;gap:1.2rem;list-style:none}
+nav a{
+  color:white;text-decoration:none;font-weight:800;font-size:.88rem;
+  padding:.3rem .7rem;border-radius:20px;transition:all .2s;
+}
+nav a:hover{background:rgba(255,255,255,.25);color:var(--yellow)}
+@media(max-width:650px){nav ul{gap:.4rem}nav a{font-size:.75rem;padding:.25rem .5rem}.logo{font-size:1.3rem}}
+
+/* ====== HERO ====== */
+.hero{
+  background:linear-gradient(135deg,#FF6B9D 0%,#FF8DC7 30%,#00A0E9 70%,#0077C8 100%);
+  text-align:center;padding:3.5rem 2rem 5rem;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'✨💕🌟💖✨🎀💫🌟💕✨';
+  position:absolute;top:10px;left:0;right:0;
+  font-size:1.4rem;letter-spacing:20px;opacity:.25;
+  animation:scroll-stars 10s linear infinite;white-space:nowrap;
+}
+@keyframes scroll-stars{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.hero::after{
+  content:'';position:absolute;bottom:-2px;left:0;right:0;height:60px;
+  background:var(--bg);clip-path:ellipse(55% 100% at 50% 100%);
+}
+.hero-badge{
+  display:inline-block;background:rgba(255,255,255,.25);
+  border:2px solid rgba(255,255,255,.5);border-radius:50px;
+  padding:.3rem 1.2rem;font-family:'Nunito',sans-serif;font-weight:800;
+  color:white;font-size:.85rem;letter-spacing:2px;margin-bottom:1rem;
+}
+.hero h1{
+  font-family:'Fredoka One',cursive;font-size:4.5rem;
+  color:white;letter-spacing:10px;
+  text-shadow:4px 4px 0 rgba(0,0,0,.2),0 0 40px rgba(255,255,255,.4);
+  margin-bottom:.2rem;
+  animation:hero-pop .8s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes hero-pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.hero-sub{
+  font-family:'Fredoka One',cursive;color:rgba(255,255,255,.9);
+  font-size:1.1rem;letter-spacing:3px;margin-bottom:.4rem;
+}
+.hero-love{
+  color:rgba(255,255,255,.85);font-size:.95rem;font-weight:700;
+  margin-bottom:2rem;letter-spacing:1px;
+}
+.hero-chars{display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap;margin-top:1.5rem;position:relative;z-index:1}
+.floating{animation:float 3s ease-in-out infinite}
+.floating:nth-child(2){animation-delay:.5s}
+.floating:nth-child(3){animation-delay:1s}
+.floating:nth-child(4){animation-delay:1.5s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+
+/* ====== SECTION ====== */
+.section{padding:4rem 2rem;max-width:1200px;margin:0 auto}
+.sec-header{text-align:center;margin-bottom:2.5rem}
+.sec-title{
+  font-family:'Fredoka One',cursive;font-size:2.4rem;
+  color:var(--dark);display:inline-block;
+}
+.sec-title span{color:var(--pink)}
+.ishu-tag{
+  display:inline-block;background:var(--lpink);
+  border:2px solid var(--pink);color:var(--dpink);
+  border-radius:30px;padding:.25rem 1rem;
+  font-size:.8rem;font-weight:800;margin-left:.5rem;
+  vertical-align:middle;letter-spacing:1px;
+}
+.sec-sub{color:#888;font-size:.9rem;font-weight:700;margin-top:.4rem;letter-spacing:1px}
+
+/* ====== CHARACTERS ====== */
+.chars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:1.4rem}
+.char-card{
+  background:white;border-radius:28px;padding:1.5rem 1rem 1.2rem;
+  text-align:center;border:3px solid #f0d0e8;cursor:pointer;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+  position:relative;overflow:hidden;
+}
+.char-card::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:80px;height:80px;border-radius:50%;
+  background:var(--lpink);opacity:.4;
+}
+.char-card:hover{transform:translateY(-10px) scale(1.02);border-color:var(--pink);box-shadow:0 12px 30px rgba(255,107,157,.25)}
+.char-card svg{width:120px;height:130px;display:block;margin:0 auto}
+.char-name{font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--dark);margin-top:.6rem}
+.char-role{font-size:.75rem;color:#999;margin-top:.2rem;font-weight:700}
+.char-badge{
+  display:inline-block;padding:3px 14px;border-radius:20px;
+  font-size:.7rem;font-weight:800;margin-top:.5rem;color:white;letter-spacing:1px;
+}
+
+/* ====== STORIES ====== */
+.stories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.8rem}
+.story-card{
+  background:white;border-radius:24px;overflow:hidden;
+  border:3px solid #f0d0e8;transition:transform .25s,box-shadow .25s;
+}
+.story-card:hover{transform:translateY(-6px);box-shadow:0 10px 30px rgba(255,107,157,.2)}
+.story-banner{height:105px;display:flex;align-items:center;justify-content:center;position:relative}
+.story-body{padding:1.2rem}
+.story-title{font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--dark);margin-bottom:.5rem}
+.story-text{font-size:.84rem;color:#555;line-height:1.65;margin-bottom:.75rem}
+.gadget-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--lpink);border:2px solid var(--pink);
+  color:var(--dpink);font-size:.76rem;font-weight:800;
+  padding:4px 13px;border-radius:20px;margin-bottom:.9rem;
+}
+
+/* story photo section */
+.story-photo-section{border-top:2px dashed #ffd0e8;padding-top:.9rem;margin-top:.2rem}
+.story-photo-label{font-size:.75rem;font-weight:800;color:var(--dpink);margin-bottom:.5rem;letter-spacing:1px}
+.add-story-photo-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  background:linear-gradient(135deg,var(--pink),var(--blue));
+  color:white;border:none;border-radius:20px;
+  padding:.35rem .9rem;font-size:.78rem;font-weight:800;
+  cursor:pointer;transition:opacity .2s;letter-spacing:.5px;
+  font-family:'Nunito',sans-serif;
+}
+.add-story-photo-btn:hover{opacity:.85}
+.story-photo-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));
+  gap:6px;margin-top:.6rem;
+}
+.story-photo-item{
+  aspect-ratio:1;border-radius:10px;overflow:hidden;
+  position:relative;border:2px solid #ffd0e8;
+}
+.story-photo-item img{width:100%;height:100%;object-fit:cover;display:block}
+.del-photo-btn{
+  position:absolute;top:2px;right:2px;
+  background:#E60012;color:white;border:none;
+  border-radius:50%;width:20px;height:20px;
+  font-size:.85rem;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  font-weight:900;line-height:1;
+}
+.story-photo-item:hover .del-photo-btn{display:flex}
+.no-story-photos{font-size:.75rem;color:#ccc;font-weight:700;padding:.3rem 0}
+
+/* ====== GADGETS ====== */
+.gadgets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1rem}
+.gadget-card{
+  background:white;border-radius:20px;padding:1.2rem .8rem;
+  text-align:center;border:3px solid #f0d0e8;
+  transition:transform .2s,border-color .2s;cursor:pointer;
+}
+.gadget-card:hover{transform:scale(1.06) rotate(-1deg);border-color:var(--yellow);box-shadow:0 6px 20px rgba(255,215,0,.3)}
+.gadget-icon{font-size:2.4rem}
+.gadget-name{font-family:'Fredoka One',cursive;font-size:.9rem;color:var(--dark);margin-top:.45rem}
+.gadget-desc{font-size:.72rem;color:#aaa;margin-top:.2rem;font-weight:700}
+
+/* ====== GALLERY ====== */
+.upload-zone{
+  border:4px dashed var(--pink);border-radius:28px;
+  padding:2.5rem 2rem;text-align:center;background:white;cursor:pointer;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.upload-zone::before{
+  content:'💕';position:absolute;font-size:8rem;opacity:.05;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+}
+.upload-zone:hover,.upload-zone.dragover{
+  background:var(--lpink);border-color:var(--dpink);
+  box-shadow:0 8px 25px rgba(255,107,157,.2);
+}
+.upload-icon{font-size:3.5rem;margin-bottom:.5rem}
+.upload-label{font-family:'Fredoka One',cursive;font-size:1.5rem;color:var(--pink)}
+.upload-sub{color:#bbb;font-size:.88rem;margin-top:.35rem;font-weight:700}
+.btn-upload{
+  margin-top:1.2rem;display:inline-block;
+  background:linear-gradient(135deg,var(--pink),var(--blue));
+  color:white;font-family:'Fredoka One',cursive;font-size:1rem;
+  padding:.6rem 2rem;border-radius:50px;border:none;cursor:pointer;
+  letter-spacing:1px;transition:opacity .2s;
+}
+.btn-upload:hover{opacity:.85}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem;margin-top:2rem}
+.gallery-item{
+  aspect-ratio:1;border-radius:18px;overflow:hidden;
+  border:3px solid #f0d0e8;position:relative;
+  transition:transform .2s;
+}
+.gallery-item:hover{transform:scale(1.04)}
+.gallery-item img{width:100%;height:100%;object-fit:cover;display:block}
+.gallery-item .g-del{
+  position:absolute;top:5px;right:5px;
+  background:#E60012;color:white;border:none;
+  border-radius:50%;width:26px;height:26px;
+  font-size:1rem;cursor:pointer;
+  display:none;align-items:center;justify-content:center;font-weight:900;
+}
+.gallery-item:hover .g-del{display:flex}
+.empty-gallery{text-align:center;padding:2rem;color:#ddd;font-size:.95rem;font-weight:800}
+
+/* ====== ISHUUU INFO BANNER ====== */
+.ishu-banner{
+  background:linear-gradient(135deg,#FF88BB,#FF6B9D);
+  margin:2rem 0;padding:1.5rem 2rem;border-radius:24px;
+  display:flex;align-items:center;gap:1.5rem;
+  border:3px solid var(--dpink);flex-wrap:wrap;
+}
+.ishu-avatar{font-size:4rem;flex-shrink:0}
+.ishu-banner-text h3{font-family:'Fredoka One',cursive;color:white;font-size:1.5rem;letter-spacing:2px}
+.ishu-banner-text p{color:rgba(255,255,255,.9);font-size:.9rem;font-weight:700;margin-top:.3rem}
+
+/* ====== DIVIDER ====== */
+.pink-divider{
+  height:4px;
+  background:linear-gradient(90deg,transparent,var(--pink),var(--blue),var(--pink),transparent);
+  margin:0;
+}
+
+/* ====== FOOTER ====== */
+footer{
+  background:linear-gradient(135deg,#FF6B9D,#00A0E9);
+  color:white;text-align:center;
+  padding:3rem 2rem;border-top:5px solid var(--dpink);
+}
+.f-logo{font-family:'Fredoka One',cursive;font-size:3rem;letter-spacing:8px;margin-bottom:.5rem}
+.f-love{color:var(--yellow)}
+footer p{opacity:.9;font-size:.9rem;font-weight:700}
+footer .f-copy{opacity:.6;font-size:.8rem;margin-top:.5rem}
+
+/* ====== MODAL ====== */
+#info-modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.55);z-index:9999;
+  align-items:center;justify-content:center;
+}
+.modal-box{
+  background:white;border-radius:28px;padding:2.5rem 2rem;
+  max-width:380px;width:90%;text-align:center;position:relative;
+  border:4px solid var(--pink);
+  box-shadow:0 20px 60px rgba(255,107,157,.4);
+}
+.modal-close{
+  position:absolute;top:12px;right:14px;
+  background:var(--pink);color:white;border:none;
+  border-radius:50%;width:32px;height:32px;
+  font-size:1.2rem;cursor:pointer;font-weight:900;
+}
+#modal-name{font-family:'Fredoka One',cursive;font-size:1.8rem;color:var(--blue)}
+#modal-info{margin-top:.9rem;font-size:.95rem;color:#555;line-height:1.7}
+
+/* ====== ALT-BG SECTIONS ====== */
+.bg-white-sec{background:white;padding:1px 0}
+
+/* storage warning */
+.storage-warn{
+  background:#fff3cd;border:2px solid #ffc107;
+  border-radius:12px;padding:.6rem 1rem;
+  font-size:.8rem;font-weight:700;color:#856404;
+  margin-top:1rem;display:none;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- ANYWHERE DOOR INTRO OVERLAY -->
+<!-- ============================================================ -->
+<div id="door-overlay">
+  <div class="stars-bg" id="stars-container"></div>
+  <div class="sparkles-burst" id="sparkles"></div>
+
+  <div class="door-top-text">🎀 Click the door to enter 🎀</div>
+  <div class="ishu-intro-name">ISHUUU</div>
+  <div class="ishu-subtitle">♡ Doraemon World ♡</div>
+
+  <div class="door-wrapper" id="door-btn" onclick="openDoor()">
+    <div class="door-glow-inside"></div>
+    <div class="door-left"></div>
+    <div class="door-right"></div>
+    <div class="door-handle"></div>
+    <div class="door-frame"></div>
+    <div class="door-shimmer"></div>
+  </div>
+
+  <div class="open-hint">👆 Tap the door to open!</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MAIN WEBSITE -->
+<!-- ============================================================ -->
+<div id="main-content" style="display:none;opacity:0;transition:opacity .6s">
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    ISHUUU <span class="heart">♡</span>
+    <small>DORAEMON WORLD</small>
+  </div>
+  <ul>
+    <li><a href="#home">🏠 Home</a></li>
+    <li><a href="#characters">👥 Cast</a></li>
+    <li><a href="#stories">📖 Stories</a></li>
+    <li><a href="#gadgets">🔮 Gadgets</a></li>
+    <li><a href="#gallery">📸 Gallery</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <div class="hero-badge">🎀 ISHUUU's Official Doraemon Fan Site 🎀</div>
+  <h1>ISHUUU</h1>
+  <div class="hero-sub">♡ Doraemon Ki Sabse Badi Fan ♡</div>
+  <div class="hero-love">💕 Yeh website sirf aur sirf Doraemon ke liye banai hai — by Ishu, for Ishu! 💕</div>
+  <div class="hero-chars">
+    <div class="floating">
+      <svg viewBox="0 0 120 155" width="105" height="135" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="52" r="45" fill="#00A0E9"/>
+        <ellipse cx="60" cy="58" rx="36" ry="33" fill="white"/>
+        <circle cx="46" cy="45" r="9" fill="white"/><circle cx="74" cy="45" r="9" fill="white"/>
+        <circle cx="48" cy="47" r="5" fill="#1a1a1a"/><circle cx="76" cy="47" r="5" fill="#1a1a1a"/>
+        <circle cx="50" cy="45" r="2" fill="white"/><circle cx="78" cy="45" r="2" fill="white"/>
+        <circle cx="60" cy="59" r="5" fill="#E60012"/>
+        <path d="M43 70 Q60 83 77 70" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <line x1="18" y1="60" x2="53" y2="62" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="18" y1="67" x2="53" y2="67" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="67" y1="62" x2="102" y2="60" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="67" y1="67" x2="102" y2="67" stroke="#1a1a1a" stroke-width="1.5"/>
+        <rect x="25" y="92" width="70" height="9" rx="4.5" fill="#E60012"/>
+        <circle cx="60" cy="106" r="7" fill="#FFD700"/><circle cx="60" cy="109" r="2" fill="#1a1a1a"/>
+        <ellipse cx="60" cy="132" rx="40" ry="26" fill="#00A0E9"/>
+        <ellipse cx="60" cy="134" rx="28" ry="20" fill="white"/>
+        <path d="M40 127 Q60 145 80 127" stroke="#1a1a1a" stroke-width="2" fill="none"/>
+        <ellipse cx="18" cy="120" rx="13" ry="8" fill="#00A0E9" transform="rotate(-30 18 120)"/>
+        <circle cx="9" cy="130" r="9" fill="white"/>
+        <ellipse cx="102" cy="120" rx="13" ry="8" fill="#00A0E9" transform="rotate(30 102 120)"/>
+        <circle cx="111" cy="130" r="9" fill="white"/>
+        <ellipse cx="40" cy="152" rx="20" ry="9" fill="#00A0E9"/>
+        <ellipse cx="80" cy="152" rx="20" ry="9" fill="#00A0E9"/>
+        <ellipse cx="40" cy="155" rx="22" ry="8" fill="white"/>
+        <ellipse cx="80" cy="155" rx="22" ry="8" fill="white"/>
+      </svg>
+    </div>
+    <div class="floating">
+      <svg viewBox="0 0 100 135" width="88" height="118" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="42" rx="32" ry="35" fill="#FDBCB4"/>
+        <ellipse cx="50" cy="14" rx="30" ry="15" fill="#2d1a00"/>
+        <rect x="20" y="13" width="60" height="16" rx="5" fill="#2d1a00"/>
+        <rect x="22" y="37" width="20" height="14" rx="6" fill="none" stroke="#5a3a1a" stroke-width="3"/>
+        <rect x="58" y="37" width="20" height="14" rx="6" fill="none" stroke="#5a3a1a" stroke-width="3"/>
+        <line x1="42" y1="44" x2="58" y2="44" stroke="#5a3a1a" stroke-width="2.5"/>
+        <ellipse cx="32" cy="44" rx="4.5" ry="5" fill="#1a1a1a"/>
+        <ellipse cx="68" cy="44" rx="4.5" ry="5" fill="#1a1a1a"/>
+        <circle cx="34" cy="42" r="1.5" fill="white"/><circle cx="70" cy="42" r="1.5" fill="white"/>
+        <ellipse cx="50" cy="55" rx="3" ry="2" fill="#e8a090"/>
+        <path d="M40 63 Q50 72 60 63" stroke="#c06060" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="18" cy="48" rx="7" ry="10" fill="#FDBCB4"/>
+        <ellipse cx="82" cy="48" rx="7" ry="10" fill="#FDBCB4"/>
+        <rect x="42" y="74" width="16" height="10" fill="#FDBCB4"/>
+        <rect x="20" y="80" width="60" height="52" rx="12" fill="#4da6ff"/>
+        <path d="M34 82 L50 92 L66 82" stroke="white" stroke-width="2" fill="none"/>
+        <rect x="24" y="112" width="22" height="20" rx="6" fill="#2d4080"/>
+        <rect x="54" y="112" width="22" height="20" rx="6" fill="#2d4080"/>
+      </svg>
+    </div>
+    <div class="floating">
+      <svg viewBox="0 0 100 135" width="88" height="118" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="18" cy="30" rx="12" ry="18" fill="#1a1a1a" transform="rotate(-20 18 30)"/>
+        <ellipse cx="82" cy="30" rx="12" ry="18" fill="#1a1a1a" transform="rotate(20 82 30)"/>
+        <ellipse cx="50" cy="42" rx="30" ry="33" fill="#FDBCB4"/>
+        <ellipse cx="50" cy="13" rx="28" ry="14" fill="#1a1a1a"/>
+        <rect x="22" y="12" width="56" height="18" rx="4" fill="#1a1a1a"/>
+        <ellipse cx="26" cy="12" rx="12" ry="8" fill="#E60012" transform="rotate(-30 26 12)"/>
+        <ellipse cx="74" cy="12" rx="12" ry="8" fill="#E60012" transform="rotate(30 74 12)"/>
+        <circle cx="50" cy="12" r="5" fill="#E60012"/>
+        <ellipse cx="37" cy="41" rx="5.5" ry="6.5" fill="#1a1a1a"/>
+        <ellipse cx="63" cy="41" rx="5.5" ry="6.5" fill="#1a1a1a"/>
+        <circle cx="39" cy="39" r="2" fill="white"/><circle cx="65" cy="39" r="2" fill="white"/>
+        <circle cx="50" cy="52" r="3" fill="#e8a090"/>
+        <path d="M41 60 Q50 69 59 60" stroke="#c06060" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="30" cy="54" rx="8" ry="5" fill="#ffb3b3" opacity=".5"/>
+        <ellipse cx="70" cy="54" rx="8" ry="5" fill="#ffb3b3" opacity=".5"/>
+        <rect x="42" y="73" width="16" height="10" fill="#FDBCB4"/>
+        <path d="M18 82 L16 132 L84 132 L82 82 Q50 96 18 82Z" fill="#FF88BB"/>
+        <rect x="34" y="76" width="32" height="14" rx="6" fill="#FF88BB"/>
+        <path d="M34 80 L50 92 L66 80" fill="white" stroke="white" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="floating">
+      <svg viewBox="0 0 110 135" width="95" height="115" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="55" cy="44" rx="40" ry="38" fill="#FDBCB4"/>
+        <ellipse cx="55" cy="13" rx="37" ry="16" fill="#1a1a1a"/>
+        <rect x="18" y="12" width="74" height="18" rx="5" fill="#1a1a1a"/>
+        <ellipse cx="14" cy="50" rx="9" ry="13" fill="#FDBCB4"/>
+        <ellipse cx="96" cy="50" rx="9" ry="13" fill="#FDBCB4"/>
+        <path d="M28 31 Q40 27 48 32" stroke="#1a1a1a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <path d="M62 32 Q70 27 82 31" stroke="#1a1a1a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="38" cy="43" rx="7.5" ry="7.5" fill="#1a1a1a"/>
+        <ellipse cx="72" cy="43" rx="7.5" ry="7.5" fill="#1a1a1a"/>
+        <circle cx="41" cy="41" r="2.5" fill="white"/><circle cx="75" cy="41" r="2.5" fill="white"/>
+        <ellipse cx="55" cy="57" rx="7" ry="6" fill="#e8a090"/>
+        <path d="M35 67 Q55 83 75 67" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="46" y="80" width="18" height="10" fill="#FDBCB4"/>
+        <rect x="14" y="87" width="82" height="48" rx="14" fill="#FFD700"/>
+        <line x1="14" y1="100" x2="96" y2="100" stroke="#1a1a1a" stroke-width="3.5"/>
+        <line x1="14" y1="113" x2="96" y2="113" stroke="#1a1a1a" stroke-width="3.5"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ISHUUU PERSONAL BANNER -->
+<div class="section" style="padding-top:2.5rem;padding-bottom:0">
+  <div class="ishu-banner">
+    <div class="ishu-avatar">🎀</div>
+    <div class="ishu-banner-text">
+      <h3>Hi! Main ISHUUU hoon ♡</h3>
+      <p>Mujhe Doraemon se bahut pyaar hai! 💙 Yeh meri apni personal Doraemon fan website hai — jahan main apni favourite stories, characters aur photos share karti hoon. Doraemon mera sabse favourite cartoon hai! 🤖💕</p>
+    </div>
+  </div>
+</div>
+
+<div class="pink-divider"></div>
+
+<!-- CHARACTERS -->
+<div class="section" id="characters">
+  <div class="sec-header">
+    <div class="sec-title">Meet the <span>Characters</span> <span class="ishu-tag">ISHUUU picks ♡</span></div>
+    <div class="sec-sub">💕 Ishu ke sabse favourite friends from the future!</div>
+  </div>
+  <div class="chars-grid">
+
+    <div class="char-card" onclick="showInfo('Doraemon 🤖','Doraemon mera FAVOURITE hai! ♡ Woh ek robotic cat hai jo 22nd century se aaya hai. Uske tummy mein ek 4D pocket hai jisme se magical gadgets nikalte hain! Ishu LOVES Doraemon! 💙')">
+      <svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="52" r="45" fill="#00A0E9"/>
+        <ellipse cx="60" cy="58" rx="36" ry="33" fill="white"/>
+        <circle cx="46" cy="45" r="9" fill="white"/><circle cx="74" cy="45" r="9" fill="white"/>
+        <circle cx="48" cy="47" r="5" fill="#1a1a1a"/><circle cx="76" cy="47" r="5" fill="#1a1a1a"/>
+        <circle cx="50" cy="45" r="2" fill="white"/><circle cx="78" cy="45" r="2" fill="white"/>
+        <circle cx="60" cy="59" r="5" fill="#E60012"/>
+        <path d="M43 70 Q60 83 77 70" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <line x1="18" y1="60" x2="53" y2="62" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="18" y1="67" x2="53" y2="67" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="67" y1="62" x2="102" y2="60" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="67" y1="67" x2="102" y2="67" stroke="#1a1a1a" stroke-width="1.5"/>
+        <rect x="25" y="92" width="70" height="9" rx="4.5" fill="#E60012"/>
+        <circle cx="60" cy="106" r="7" fill="#FFD700"/><circle cx="60" cy="109" r="2" fill="#1a1a1a"/>
+        <ellipse cx="60" cy="131" rx="40" ry="26" fill="#00A0E9"/>
+        <ellipse cx="60" cy="133" rx="28" ry="20" fill="white"/>
+        <path d="M40 126 Q60 144 80 126" stroke="#1a1a1a" stroke-width="2" fill="none"/>
+        <ellipse cx="18" cy="119" rx="13" ry="8" fill="#00A0E9" transform="rotate(-30 18 119)"/>
+        <circle cx="9" cy="129" r="9" fill="white"/>
+        <ellipse cx="102" cy="119" rx="13" ry="8" fill="#00A0E9" transform="rotate(30 102 119)"/>
+        <circle cx="111" cy="129" r="9" fill="white"/>
+        <ellipse cx="40" cy="150" rx="20" ry="9" fill="#00A0E9"/>
+        <ellipse cx="80" cy="150" rx="20" ry="9" fill="#00A0E9"/>
+        <ellipse cx="40" cy="153" rx="22" ry="8" fill="white"/>
+        <ellipse cx="80" cy="153" rx="22" ry="8" fill="white"/>
+        <!-- ISHUUU heart badge -->
+        <text x="60" y="20" text-anchor="middle" font-size="16" fill="#FF6B9D">♡</text>
+      </svg>
+      <div class="char-name">Doraemon</div>
+      <div class="char-role">Ishu ka Favourite! 💙</div>
+      <span class="char-badge" style="background:linear-gradient(135deg,#FF6B9D,#00A0E9)">ISHUUU's #1 ♡</span>
+    </div>
+
+    <div class="char-card" onclick="showInfo('Nobita Nobi 😴','Ek lazy aur pyara ladka jo hamesha Doraemon ki help leta hai. Homework se nafrat hai isko! Par dil bahut acha hai uska. 💙')">
+      <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="42" rx="32" ry="35" fill="#FDBCB4"/>
+        <ellipse cx="50" cy="14" rx="30" ry="15" fill="#2d1a00"/>
+        <rect x="20" y="13" width="60" height="16" rx="5" fill="#2d1a00"/>
+        <rect x="22" y="37" width="20" height="14" rx="6" fill="none" stroke="#5a3a1a" stroke-width="3"/>
+        <rect x="58" y="37" width="20" height="14" rx="6" fill="none" stroke="#5a3a1a" stroke-width="3"/>
+        <line x1="42" y1="44" x2="58" y2="44" stroke="#5a3a1a" stroke-width="2.5"/>
+        <ellipse cx="32" cy="44" rx="4.5" ry="5" fill="#1a1a1a"/>
+        <ellipse cx="68" cy="44" rx="4.5" ry="5" fill="#1a1a1a"/>
+        <circle cx="34" cy="42" r="1.5" fill="white"/><circle cx="70" cy="42" r="1.5" fill="white"/>
+        <ellipse cx="50" cy="55" rx="3" ry="2" fill="#e8a090"/>
+        <path d="M40 63 Q50 72 60 63" stroke="#c06060" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="18" cy="48" rx="7" ry="10" fill="#FDBCB4"/>
+        <ellipse cx="82" cy="48" rx="7" ry="10" fill="#FDBCB4"/>
+        <rect x="42" y="74" width="16" height="10" fill="#FDBCB4"/>
+        <rect x="20" y="80" width="60" height="52" rx="12" fill="#4da6ff"/>
+        <path d="M34 82 L50 92 L66 82" stroke="white" stroke-width="2" fill="none"/>
+        <rect x="24" y="112" width="22" height="20" rx="6" fill="#2d4080"/>
+        <rect x="54" y="112" width="22" height="20" rx="6" fill="#2d4080"/>
+      </svg>
+      <div class="char-name">Nobita</div>
+      <div class="char-role">The Lazy Dreamer</div>
+      <span class="char-badge" style="background:#4da6ff">Main Cast</span>
+    </div>
+
+    <div class="char-card" onclick="showInfo('Shizuka Minamoto 🎵','Smart, kind aur talented girl! Piano bajana pasand hai. Nobita ki crush hai Shizuka. Bahut achhi dost hai. 🌸')">
+      <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="18" cy="30" rx="12" ry="18" fill="#1a1a1a" transform="rotate(-20 18 30)"/>
+        <ellipse cx="82" cy="30" rx="12" ry="18" fill="#1a1a1a" transform="rotate(20 82 30)"/>
+        <ellipse cx="50" cy="42" rx="30" ry="33" fill="#FDBCB4"/>
+        <ellipse cx="50" cy="13" rx="28" ry="14" fill="#1a1a1a"/>
+        <rect x="22" y="12" width="56" height="18" rx="4" fill="#1a1a1a"/>
+        <ellipse cx="26" cy="12" rx="12" ry="8" fill="#E60012" transform="rotate(-30 26 12)"/>
+        <ellipse cx="74" cy="12" rx="12" ry="8" fill="#E60012" transform="rotate(30 74 12)"/>
+        <circle cx="50" cy="12" r="5" fill="#E60012"/>
+        <ellipse cx="37" cy="41" rx="5.5" ry="6.5" fill="#1a1a1a"/>
+        <ellipse cx="63" cy="41" rx="5.5" ry="6.5" fill="#1a1a1a"/>
+        <circle cx="39" cy="39" r="2" fill="white"/><circle cx="65" cy="39" r="2" fill="white"/>
+        <line x1="32" y1="36" x2="29" y2="32" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="37" y1="35" x2="36" y2="31" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="63" y1="35" x2="64" y2="31" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="68" y1="36" x2="71" y2="32" stroke="#1a1a1a" stroke-width="1.5"/>
+        <circle cx="50" cy="52" r="3" fill="#e8a090"/>
+        <path d="M41 60 Q50 69 59 60" stroke="#c06060" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="30" cy="54" rx="8" ry="5" fill="#ffb3b3" opacity=".5"/>
+        <ellipse cx="70" cy="54" rx="8" ry="5" fill="#ffb3b3" opacity=".5"/>
+        <rect x="42" y="73" width="16" height="10" fill="#FDBCB4"/>
+        <path d="M18 82 L16 132 L84 132 L82 82 Q50 96 18 82Z" fill="#FF88BB"/>
+        <rect x="34" y="76" width="32" height="14" rx="6" fill="#FF88BB"/>
+        <path d="M34 80 L50 92 L66 80" fill="white" stroke="white" stroke-width="1.5"/>
+      </svg>
+      <div class="char-name">Shizuka</div>
+      <div class="char-role">Smart & Sweet Girl 🌸</div>
+      <span class="char-badge" style="background:#FF88BB">Main Cast</span>
+    </div>
+
+    <div class="char-card" onclick="showInfo('Gian (Takeshi Goda) 💪','Bada aur dara dene wala lagta hai par dil ka acha hai! Singing bahut bekar hai iska — sabse famous buri awaaz! 🎤')">
+      <svg viewBox="0 0 110 140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="55" cy="44" rx="40" ry="38" fill="#FDBCB4"/>
+        <ellipse cx="55" cy="13" rx="37" ry="16" fill="#1a1a1a"/>
+        <rect x="18" y="12" width="74" height="18" rx="5" fill="#1a1a1a"/>
+        <ellipse cx="14" cy="50" rx="9" ry="13" fill="#FDBCB4"/>
+        <ellipse cx="96" cy="50" rx="9" ry="13" fill="#FDBCB4"/>
+        <path d="M28 31 Q40 27 48 32" stroke="#1a1a1a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <path d="M62 32 Q70 27 82 31" stroke="#1a1a1a" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="38" cy="43" rx="7.5" ry="7.5" fill="#1a1a1a"/>
+        <ellipse cx="72" cy="43" rx="7.5" ry="7.5" fill="#1a1a1a"/>
+        <circle cx="41" cy="41" r="2.5" fill="white"/><circle cx="75" cy="41" r="2.5" fill="white"/>
+        <ellipse cx="55" cy="57" rx="7" ry="6" fill="#e8a090"/>
+        <path d="M35 67 Q55 83 75 67" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="46" y="80" width="18" height="10" fill="#FDBCB4"/>
+        <rect x="14" y="87" width="82" height="50" rx="14" fill="#FFD700"/>
+        <line x1="14" y1="100" x2="96" y2="100" stroke="#1a1a1a" stroke-width="3.5"/>
+        <line x1="14" y1="113" x2="96" y2="113" stroke="#1a1a1a" stroke-width="3.5"/>
+      </svg>
+      <div class="char-name">Gian</div>
+      <div class="char-role">The Big Boss 💪</div>
+      <span class="char-badge" style="background:#E85D04">Main Cast</span>
+    </div>
+
+    <div class="char-card" onclick="showInfo('Suneo Honekawa 🤑','Rich aur showoff! Apne toys aur vacations hamesha dikhata rehta hai. Secretly mama\'s boy hai! Par kabhi kabhi acha bhi hota hai. 😄')">
+      <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="14" rx="28" ry="13" fill="#1a1a1a"/>
+        <rect x="22" y="14" width="56" height="14" rx="4" fill="#1a1a1a"/>
+        <polygon points="65,5 78,20 52,18" fill="#1a1a1a"/>
+        <ellipse cx="50" cy="44" rx="27" ry="32" fill="#FDBCB4"/>
+        <ellipse cx="16" cy="50" rx="7" ry="10" fill="#FDBCB4"/>
+        <ellipse cx="84" cy="50" rx="7" ry="10" fill="#FDBCB4"/>
+        <ellipse cx="37" cy="41" rx="5" ry="4" fill="#1a1a1a"/>
+        <ellipse cx="63" cy="41" rx="5" ry="4" fill="#1a1a1a"/>
+        <circle cx="39" cy="40" r="1.5" fill="white"/><circle cx="65" cy="40" r="1.5" fill="white"/>
+        <path d="M30 35 Q37 32 44 35" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M56 35 Q63 32 70 35" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="50" cy="53" rx="4" ry="3.5" fill="#e8a090"/>
+        <path d="M42 62 Q52 68 60 60" stroke="#c06060" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="42" y="73" width="16" height="10" fill="#FDBCB4"/>
+        <rect x="22" y="80" width="56" height="52" rx="10" fill="#9B59B6"/>
+        <path d="M30 82 L50 94 L70 82" stroke="#D5B3F0" stroke-width="2" fill="none"/>
+        <polygon points="42,86 50,90 42,94" fill="#E60012"/>
+        <polygon points="58,86 50,90 58,94" fill="#E60012"/>
+        <circle cx="50" cy="90" r="3" fill="#C0392B"/>
+      </svg>
+      <div class="char-name">Suneo</div>
+      <div class="char-role">The Rich Show-off</div>
+      <span class="char-badge" style="background:#9B59B6">Main Cast</span>
+    </div>
+
+    <div class="char-card" onclick="showInfo('Dorami 🌸','Doraemon ki choti sister! Woh yellow hai aur Doraemon se bhi zyada smart hai! 22nd century mein rehti hai. Bahut pyaari hai! 💛')">
+      <svg viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="52" r="45" fill="#FFD700"/>
+        <ellipse cx="36" cy="10" rx="18" ry="11" fill="#E60012" transform="rotate(-20 36 10)"/>
+        <ellipse cx="84" cy="10" rx="18" ry="11" fill="#E60012" transform="rotate(20 84 10)"/>
+        <circle cx="60" cy="10" r="9" fill="#C0392B"/>
+        <ellipse cx="60" cy="58" rx="36" ry="33" fill="white"/>
+        <circle cx="46" cy="45" r="9" fill="white"/><circle cx="74" cy="45" r="9" fill="white"/>
+        <circle cx="48" cy="47" r="5" fill="#1a1a1a"/><circle cx="76" cy="47" r="5" fill="#1a1a1a"/>
+        <circle cx="50" cy="45" r="2" fill="white"/><circle cx="78" cy="45" r="2" fill="white"/>
+        <circle cx="60" cy="59" r="5" fill="#FF88BB"/>
+        <path d="M43 70 Q60 83 77 70" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <line x1="18" y1="60" x2="53" y2="62" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="18" y1="67" x2="53" y2="67" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="67" y1="62" x2="102" y2="60" stroke="#1a1a1a" stroke-width="1.5"/>
+        <line x1="67" y1="67" x2="102" y2="67" stroke="#1a1a1a" stroke-width="1.5"/>
+        <ellipse cx="32" cy="62" rx="9" ry="6" fill="#ffb3b3" opacity=".5"/>
+        <ellipse cx="88" cy="62" rx="9" ry="6" fill="#ffb3b3" opacity=".5"/>
+        <rect x="25" y="92" width="70" height="9" rx="4.5" fill="#E60012"/>
+        <circle cx="60" cy="106" r="7" fill="#FFA500"/><circle cx="60" cy="109" r="2" fill="#1a1a1a"/>
+        <ellipse cx="60" cy="132" rx="40" ry="26" fill="#FFD700"/>
+        <ellipse cx="60" cy="134" rx="28" ry="20" fill="white"/>
+        <path d="M40 127 Q60 145 80 127" stroke="#1a1a1a" stroke-width="2" fill="none"/>
+        <ellipse cx="18" cy="120" rx="13" ry="8" fill="#FFD700" transform="rotate(-30 18 120)"/>
+        <circle cx="9" cy="130" r="9" fill="white"/>
+        <ellipse cx="102" cy="120" rx="13" ry="8" fill="#FFD700" transform="rotate(30 102 120)"/>
+        <circle cx="111" cy="130" r="9" fill="white"/>
+      </svg>
+      <div class="char-name">Dorami</div>
+      <div class="char-role">Doraemon's Little Sister 💛</div>
+      <span class="char-badge" style="background:#FFD700;color:#1a1a1a">Sister ♡</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="pink-divider"></div>
+
+<!-- STORIES with per-story photo upload -->
+<div class="bg-white-sec">
+<div class="section" id="stories">
+  <div class="sec-header">
+    <div class="sec-title">📖 Ishu ki Favourite <span>Stories</span> <span class="ishu-tag">ISHUUU selects ♡</span></div>
+    <div class="sec-sub">💕 Har story ke neeche apni photos add karo!</div>
+  </div>
+  <div class="stories-grid">
+
+    <!-- STORY 1 -->
+    <div class="story-card">
+      <div class="story-banner" style="background:linear-gradient(135deg,#E3F4FD,#C8E8F8)">
+        <svg viewBox="0 0 130 90" width="130" height="90" xmlns="http://www.w3.org/2000/svg">
+          <rect x="25" y="8" width="80" height="72" rx="14" fill="#FF88BB"/>
+          <rect x="33" y="16" width="64" height="56" rx="10" fill="#FFE0EF"/>
+          <rect x="25" y="6" width="80" height="10" rx="5" fill="#E60012"/>
+          <circle cx="65" cy="44" r="14" fill="#00A0E9" opacity=".2"/>
+          <text x="65" y="50" text-anchor="middle" font-size="22" fill="#00A0E9">🚪</text>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="story-title">🚪 The Anywhere Door</div>
+        <div class="story-text">Nobita ne wish ki ki woh instantly kahi bhi ja sake. Doraemon ne nikali magical <b>Dokodemo Door</b> — ek pink door jo aapko kahi bhi teleport kar deti hai! Par Gian ne isko apni mom se bachne ke liye use kiya aur mushkil ho gayi...</div>
+        <div class="gadget-pill">🚪 Dokodemo Door</div>
+        <div class="story-photo-section">
+          <div class="story-photo-label">📸 ISHUUU ki Photos — Story 1</div>
+          <button class="add-story-photo-btn" onclick="triggerStoryUpload('s1')">+ Photo Add Karo ♡</button>
+          <input type="file" id="sup-s1" accept="image/*" multiple style="display:none" onchange="handleStoryUpload('s1',this.files)">
+          <div class="story-photo-grid" id="sgrid-s1"></div>
+          <div class="no-story-photos" id="sempty-s1">Koi photo nahi... add karo! 💕</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 2 -->
+    <div class="story-card">
+      <div class="story-banner" style="background:linear-gradient(135deg,#FFF5E3,#FFE0B0)">
+        <svg viewBox="0 0 130 90" width="130" height="90" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="65" cy="45" r="32" fill="#FFD700" opacity=".3"/>
+          <circle cx="65" cy="45" r="22" fill="#FFD700" opacity=".5"/>
+          <text x="65" y="52" text-anchor="middle" font-size="28" fill="#FFA500">✈</text>
+          <ellipse cx="65" cy="75" rx="25" ry="6" fill="#FFD700" opacity=".3"/>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="story-title">🚁 Take-Copter Adventure</div>
+        <div class="story-text">Doraemon ne diya <b>Takecopter</b> — sir pe lagane wala chota bamboo helicopter jisse aap freely fly kar sakte ho! Nobita poore town ke upar uda, par sabko chahiye tha ek ek, aur aasman mein machaya dhamaal!</div>
+        <div class="gadget-pill">🚁 Takecopter</div>
+        <div class="story-photo-section">
+          <div class="story-photo-label">📸 ISHUUU ki Photos — Story 2</div>
+          <button class="add-story-photo-btn" onclick="triggerStoryUpload('s2')">+ Photo Add Karo ♡</button>
+          <input type="file" id="sup-s2" accept="image/*" multiple style="display:none" onchange="handleStoryUpload('s2',this.files)">
+          <div class="story-photo-grid" id="sgrid-s2"></div>
+          <div class="no-story-photos" id="sempty-s2">Koi photo nahi... add karo! 💕</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 3 -->
+    <div class="story-card">
+      <div class="story-banner" style="background:linear-gradient(135deg,#F0FFF0,#C8F0D0)">
+        <svg viewBox="0 0 130 90" width="130" height="90" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="55" r="25" fill="#00C170" opacity=".4"/>
+          <circle cx="65" cy="42" r="18" fill="#00C170" opacity=".6"/>
+          <circle cx="90" cy="52" r="14" fill="#00C170" opacity=".4"/>
+          <text x="65" y="48" text-anchor="middle" font-size="22" fill="white">🔦</text>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="story-title">🔦 The Small Light</div>
+        <div class="story-text"><b>Small Light</b> jis par bhi shine karo — woh chhota ho jaata hai! Nobita ne apna room chhota kar liya cleaning se bachne ke liye. Par Shizuka ki billi ghalti se chhoti ho gayi aur phir sab theek karna ek funny adventure ban gaya!</div>
+        <div class="gadget-pill">🔦 Small Light</div>
+        <div class="story-photo-section">
+          <div class="story-photo-label">📸 ISHUUU ki Photos — Story 3</div>
+          <button class="add-story-photo-btn" onclick="triggerStoryUpload('s3')">+ Photo Add Karo ♡</button>
+          <input type="file" id="sup-s3" accept="image/*" multiple style="display:none" onchange="handleStoryUpload('s3',this.files)">
+          <div class="story-photo-grid" id="sgrid-s3"></div>
+          <div class="no-story-photos" id="sempty-s3">Koi photo nahi... add karo! 💕</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 4 -->
+    <div class="story-card">
+      <div class="story-banner" style="background:linear-gradient(135deg,#FFF0F8,#FFD0E8)">
+        <svg viewBox="0 0 130 90" width="130" height="90" xmlns="http://www.w3.org/2000/svg">
+          <rect x="30" y="18" width="70" height="52" rx="10" fill="#FF88BB" opacity=".8"/>
+          <rect x="40" y="28" width="50" height="7" rx="3.5" fill="white" opacity=".7"/>
+          <rect x="40" y="40" width="50" height="7" rx="3.5" fill="white" opacity=".7"/>
+          <rect x="40" y="52" width="32" height="7" rx="3.5" fill="white" opacity=".7"/>
+          <text x="88" y="72" text-anchor="middle" font-size="18">🍞</text>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="story-title">🍞 Memory Bread</div>
+        <div class="story-text">Kal exam hai par Nobita ne padha nahi! Doraemon laya <b>Memory Bread</b> — koi bhi page press karo, bread khao, sab yaad ho jaata hai! Nobita ne poori textbook kha li, par dimag mein baaki cheez ke liye jagah hi nahi bachi!</div>
+        <div class="gadget-pill">🍞 Memory Bread</div>
+        <div class="story-photo-section">
+          <div class="story-photo-label">📸 ISHUUU ki Photos — Story 4</div>
+          <button class="add-story-photo-btn" onclick="triggerStoryUpload('s4')">+ Photo Add Karo ♡</button>
+          <input type="file" id="sup-s4" accept="image/*" multiple style="display:none" onchange="handleStoryUpload('s4',this.files)">
+          <div class="story-photo-grid" id="sgrid-s4"></div>
+          <div class="no-story-photos" id="sempty-s4">Koi photo nahi... add karo! 💕</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 5 -->
+    <div class="story-card">
+      <div class="story-banner" style="background:linear-gradient(135deg,#F0F0FF,#D8D0FF)">
+        <svg viewBox="0 0 130 90" width="130" height="90" xmlns="http://www.w3.org/2000/svg">
+          <rect x="15" y="35" width="100" height="28" rx="8" fill="#7B7BFF" opacity=".7"/>
+          <circle cx="32" cy="49" r="13" fill="#E3F4FD"/>
+          <circle cx="98" cy="49" r="13" fill="#FFD700" opacity=".8"/>
+          <text x="65" y="54" text-anchor="middle" font-size="18" fill="white">🌀</text>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="story-title">🌀 The Gulliver Tunnel</div>
+        <div class="story-text"><b>Gulliver Tunnel</b> — ek taraf se giant ho jao, doosri taraf se tiny! Nobita Gian se ladai jeetne ke liye giant hona chahta tha — par direction ulta ho gaya aur comedy shuru! Classic Doraemon ka sabse funny adventure!</div>
+        <div class="gadget-pill">🌀 Gulliver Tunnel</div>
+        <div class="story-photo-section">
+          <div class="story-photo-label">📸 ISHUUU ki Photos — Story 5</div>
+          <button class="add-story-photo-btn" onclick="triggerStoryUpload('s5')">+ Photo Add Karo ♡</button>
+          <input type="file" id="sup-s5" accept="image/*" multiple style="display:none" onchange="handleStoryUpload('s5',this.files)">
+          <div class="story-photo-grid" id="sgrid-s5"></div>
+          <div class="no-story-photos" id="sempty-s5">Koi photo nahi... add karo! 💕</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY 6 -->
+    <div class="story-card">
+      <div class="story-banner" style="background:linear-gradient(135deg,#FFFBEA,#FFF0C0)">
+        <svg viewBox="0 0 130 90" width="130" height="90" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="65" cy="72" rx="40" ry="12" fill="#FFD700" opacity=".3"/>
+          <rect x="57" y="16" width="16" height="44" rx="5" fill="#8B6914"/>
+          <ellipse cx="65" cy="16" rx="24" ry="11" fill="#FFD700"/>
+          <ellipse cx="65" cy="16" rx="14" ry="7" fill="#FFA500"/>
+          <text x="65" y="20" text-anchor="middle" font-size="14" fill="white">✨</text>
+        </svg>
+      </div>
+      <div class="story-body">
+        <div class="story-title">🥤 The Magic Straw</div>
+        <div class="story-text"><b>Fortune Straw</b> kisi bhi cheez ka essence suck kar sakta hai — himmat, talent, ya buri kismat! Nobita ne apni aalas suck ki aur accidentally Gian se personality swap ho gayi — Nobita ke liye sabse entertaining school day!</div>
+        <div class="gadget-pill">🥤 Fortune Straw</div>
+        <div class="story-photo-section">
+          <div class="story-photo-label">📸 ISHUUU ki Photos — Story 6</div>
+          <button class="add-story-photo-btn" onclick="triggerStoryUpload('s6')">+ Photo Add Karo ♡</button>
+          <input type="file" id="sup-s6" accept="image/*" multiple style="display:none" onchange="handleStoryUpload('s6',this.files)">
+          <div class="story-photo-grid" id="sgrid-s6"></div>
+          <div class="no-story-photos" id="sempty-s6">Koi photo nahi... add karo! 💕</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div class="pink-divider"></div>
+
+<!-- GADGETS -->
+<div class="section" id="gadgets">
+  <div class="sec-header">
+    <div class="sec-title">🔮 <span>Gadgets</span> ki Duniya <span class="ishu-tag">Ishu ki list ♡</span></div>
+    <div class="sec-sub">💕 Doraemon ki 4D pocket se magical gadgets!</div>
+  </div>
+  <div class="gadgets-grid">
+    <div class="gadget-card"><div class="gadget-icon">🚪</div><div class="gadget-name">Dokodemo Door</div><div class="gadget-desc">Kahi bhi jao!</div></div>
+    <div class="gadget-card"><div class="gadget-icon">🚁</div><div class="gadget-name">Takecopter</div><div class="gadget-desc">Aasman mein udo!</div></div>
+    <div class="gadget-card"><div class="gadget-icon">🔦</div><div class="gadget-name">Small Light</div><div class="gadget-desc">Chhota karo!</div></div>
+    <div class="gadget-card"><div class="gadget-icon">🍞</div><div class="gadget-name">Memory Bread</div><div class="gadget-desc">Sab yaad ho!</div></div>
+    <div class="gadget-card"><div class="gadget-icon">📦</div><div class="gadget-name">4D Pocket</div><div class="gadget-desc">Infinite storage!</div></div>
+    <div class="gadget-card"><div class="gadget-icon">🗺️</div><div class="gadget-name">Time Machine</div><div class="gadget-desc">Time mein jao!</div></div>
+    <div class="gadget-card"><div class="gadget-icon">🪄</div><div class="gadget-name">Copy Mirror</div><div class="gadget-desc">Kuch bhi copy!</div></div>
+    <div class="gadget-card"><div class="gadget-icon">🎩</div><div class="gadget-name">Invisible Hat</div><div class="gadget-desc">Gayab ho jao!</div></div>
+    <div class="gadget-card"><div class="gadget-icon">📢</div><div class="gadget-name">Translator</div><div class="gadget-desc">Koi bhi bhasha!</div></div>
+    <div class="gadget-card"><div class="gadget-icon">🌧️</div><div class="gadget-name">Weather Box</div><div class="gadget-desc">Mausam banao!</div></div>
+  </div>
+</div>
+
+<div class="pink-divider"></div>
+
+<!-- GALLERY -->
+<div class="bg-white-sec">
+<div class="section" id="gallery">
+  <div class="sec-header">
+    <div class="sec-title">📸 ISHUUU ki <span>Photo Gallery</span></div>
+    <div class="sec-sub">💕 Apni Doraemon photos upload karo — refresh ke baad bhi rahenge! ✨</div>
+  </div>
+
+  <div class="upload-zone" id="upload-zone" onclick="document.getElementById('main-file-input').click()">
+    <div class="upload-icon">📂</div>
+    <div class="upload-label">💕 Ishu ki Gallery — Photos Add Karo!</div>
+    <div class="upload-sub">Click karo ya photos drag & drop karo</div>
+    <button class="btn-upload" onclick="event.stopPropagation();document.getElementById('main-file-input').click()">📸 Choose Photos ♡</button>
+  </div>
+  <input type="file" id="main-file-input" accept="image/*" multiple style="display:none">
+  <div class="storage-warn" id="storage-warn">⚠️ Storage almost full! Kuch photos delete karo.</div>
+  <div class="gallery-grid" id="main-gallery-grid"></div>
+  <div class="empty-gallery" id="main-empty-msg">🌟 Abhi koi photo nahi! ISHUUU ki favourite Doraemon photos upload karo! 💕</div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">ISHUUU <span class="f-love">♡</span></div>
+  <p>🎀 Yeh website sirf aur sirf ISHUUU ke liye hai — jo Doraemon ko sabse zyada pasand karti hai! 🤖💙</p>
+  <p class="f-copy">© 2024 ISHUUU ♡ Doraemon Fan Site • Characters belong to Fujiko F. Fujio</p>
+</footer>
+
+</div><!-- end main-content -->
+
+<!-- CHARACTER MODAL -->
+<div id="info-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="document.getElementById('info-modal').style.display='none'">×</button>
+    <div id="modal-name"></div>
+    <div id="modal-info"></div>
+  </div>
+</div>
+
+<script>
+/* ======================================================
+   ANYWHERE DOOR INTRO
+   ====================================================== */
+(function(){
+  // Create stars
+  var sc = document.getElementById('stars-container');
+  for(var i=0;i<120;i++){
+    var s=document.createElement('div');
+    s.className='star';
+    var size=(Math.random()*3+1)+'px';
+    s.style.cssText='width:'+size+';height:'+size+
+      ';top:'+(Math.random()*100)+'%;left:'+(Math.random()*100)+'%;'+
+      '--d:'+(Math.random()*3+1)+'s;'+
+      '--o:'+(Math.random()*0.6+0.3)+';'+
+      'animation-delay:'+(Math.random()*3)+'s';
+    sc.appendChild(s);
+  }
+})();
+
+function openDoor(){
+  var overlay=document.getElementById('door-overlay');
+  if(overlay.classList.contains('opening'))return;
+  overlay.classList.add('opening');
+
+  // Sparkles burst
+  var sp=document.getElementById('sparkles');
+  sp.style.opacity='1';
+  var emojis=['✨','💕','🌟','🎀','💙','⭐','💫','🌸'];
+  for(var i=0;i<16;i++){
+    var el=document.createElement('div');
+    el.className='sp';
+    el.textContent=emojis[i%emojis.length];
+    var angle=(i/16)*360;
+    var dist=(80+Math.random()*120);
+    var tx=Math.cos(angle*Math.PI/180)*dist+'px';
+    var ty=Math.sin(angle*Math.PI/180)*dist+'px';
+    el.style.cssText='left:calc(50% - 12px);top:calc(50% - 12px);'+
+      '--tx:'+tx+';--ty:'+ty+';animation-delay:'+(Math.random()*.2)+'s';
+    sp.appendChild(el);
+  }
+
+  // After door opens, reveal site
+  setTimeout(function(){
+    overlay.classList.add('fade-out');
+    var main=document.getElementById('main-content');
+    main.style.display='block';
+    setTimeout(function(){main.style.opacity='1'},50);
+    setTimeout(function(){overlay.style.display='none'},1600);
+  },900);
+}
+
+/* ======================================================
+   localStorage PHOTO HELPERS
+   ====================================================== */
+var STORE_PREFIX='ishuuu_v2_';
+
+function savePhotos(key,photos){
+  try{
+    localStorage.setItem(STORE_PREFIX+key,JSON.stringify(photos));
+    return true;
+  }catch(e){
+    document.getElementById('storage-warn').style.display='block';
+    return false;
+  }
+}
+
+function loadPhotos(key){
+  try{
+    var d=localStorage.getItem(STORE_PREFIX+key);
+    return d?JSON.parse(d):[];
+  }catch(e){return[];}
+}
+
+/* ======================================================
+   STORY PHOTOS
+   ====================================================== */
+var STORY_IDS=['s1','s2','s3','s4','s5','s6'];
+
+function triggerStoryUpload(id){
+  document.getElementById('sup-'+id).click();
+}
+
+function handleStoryUpload(id,files){
+  var photos=loadPhotos('story_'+id);
+  var pending=files.length;
+  Array.from(files).forEach(function(file){
+    var r=new FileReader();
+    r.onload=function(e){
+      photos.push(e.target.result);
+      pending--;
+      if(pending===0){
+        savePhotos('story_'+id,photos);
+        renderStoryPhotos(id,photos);
+      }
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+function renderStoryPhotos(id,photos){
+  var grid=document.getElementById('sgrid-'+id);
+  var empty=document.getElementById('sempty-'+id);
+  grid.innerHTML='';
+  if(!photos||photos.length===0){empty.style.display='block';return;}
+  empty.style.display='none';
+  photos.forEach(function(src,idx){
+    var div=document.createElement('div');
+    div.className='story-photo-item';
+    var img=document.createElement('img');
+    img.src=src;img.alt='Ishu photo';
+    var btn=document.createElement('button');
+    btn.className='del-photo-btn';btn.innerHTML='×';
+    btn.onclick=function(e){e.stopPropagation();deleteStoryPhoto(id,idx);};
+    div.appendChild(img);div.appendChild(btn);
+    grid.appendChild(div);
+  });
+}
+
+function deleteStoryPhoto(id,idx){
+  var photos=loadPhotos('story_'+id);
+  photos.splice(idx,1);
+  savePhotos('story_'+id,photos);
+  renderStoryPhotos(id,photos);
+}
+
+// Load all story photos on init
+function initStoryPhotos(){
+  STORY_IDS.forEach(function(id){
+    renderStoryPhotos(id,loadPhotos('story_'+id));
+  });
+}
+
+/* ======================================================
+   MAIN GALLERY PHOTOS
+   ====================================================== */
+var mainInput=document.getElementById('main-file-input');
+var mainGrid=document.getElementById('main-gallery-grid');
+var mainEmpty=document.getElementById('main-empty-msg');
+
+mainInput.addEventListener('change',function(e){
+  Array.from(e.target.files).forEach(function(file){
+    var r=new FileReader();
+    r.onload=function(ev){addMainPhoto(ev.target.result);};
+    r.readAsDataURL(file);
+  });
+  mainInput.value='';
+});
+
+function addMainPhoto(src){
+  var photos=loadPhotos('main_gallery');
+  photos.push(src);
+  var saved=savePhotos('main_gallery',photos);
+  if(saved){renderMainPhoto(src,photos.length-1);}
+}
+
+function renderMainPhoto(src,idx){
+  mainEmpty.style.display='none';
+  var div=document.createElement('div');
+  div.className='gallery-item';div.dataset.idx=idx;
+  var img=document.createElement('img');
+  img.src=src;img.alt='Gallery photo';
+  var btn=document.createElement('button');
+  btn.className='g-del';btn.innerHTML='×';
+  btn.onclick=function(e){e.stopPropagation();deleteMainPhoto(idx);};
+  div.appendChild(img);div.appendChild(btn);
+  mainGrid.appendChild(div);
+}
+
+function deleteMainPhoto(idx){
+  var photos=loadPhotos('main_gallery');
+  photos.splice(idx,1);
+  savePhotos('main_gallery',photos);
+  renderAllMainPhotos(photos);
+}
+
+function renderAllMainPhotos(photos){
+  mainGrid.innerHTML='';
+  if(!photos||photos.length===0){mainEmpty.style.display='block';return;}
+  mainEmpty.style.display='none';
+  photos.forEach(function(src,idx){
+    var div=document.createElement('div');
+    div.className='gallery-item';
+    var img=document.createElement('img');
+    img.src=src;img.alt='Gallery photo';
+    var btn=document.createElement('button');
+    btn.className='g-del';btn.innerHTML='×';
+    btn.onclick=(function(i){return function(e){e.stopPropagation();deleteMainPhoto(i);}})(idx);
+    div.appendChild(img);div.appendChild(btn);
+    mainGrid.appendChild(div);
+  });
+}
+
+function initMainGallery(){
+  var photos=loadPhotos('main_gallery');
+  renderAllMainPhotos(photos);
+}
+
+// Drag & drop for main gallery
+var uploadZone=document.getElementById('upload-zone');
+uploadZone.addEventListener('dragover',function(e){e.preventDefault();uploadZone.classList.add('dragover');});
+uploadZone.addEventListener('dragleave',function(){uploadZone.classList.remove('dragover');});
+uploadZone.addEventListener('drop',function(e){
+  e.preventDefault();uploadZone.classList.remove('dragover');
+  Array.from(e.dataTransfer.files).filter(function(f){return f.type.startsWith('image/');}).forEach(function(file){
+    var r=new FileReader();
+    r.onload=function(ev){addMainPhoto(ev.target.result);};
+    r.readAsDataURL(file);
+  });
+});
+
+/* ======================================================
+   CHARACTER MODAL
+   ====================================================== */
+function showInfo(name,info){
+  document.getElementById('modal-name').textContent=name;
+  document.getElementById('modal-info').textContent=info;
+  document.getElementById('info-modal').style.display='flex';
+}
+document.getElementById('info-modal').addEventListener('click',function(e){
+  if(e.target===this)this.style.display='none';
+});
+
+/* ======================================================
+   INIT
+   ====================================================== */
+document.addEventListener('DOMContentLoaded',function(){
+  initStoryPhotos();
+  initMainGallery();
+});
+</script>
+</body>
+</html>
